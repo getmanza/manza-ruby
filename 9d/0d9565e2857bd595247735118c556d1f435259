@@ -1,0 +1,23 @@
+lib/manza/webhook_listener_stream.rb
+  s_2baa6de7b7fa82::t_d556dfd06b2c60 1-293
+spec/manza/webhook_listener_stream_spec.rb
+  s_2baa6de7b7fa82::t_11bcefdac335ca 1-229
+lib/manza/resources/webhook_listeners.rb
+  s_2baa6de7b7fa82::t_9f2a754c5bb448 1-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "9d0d9565e2857bd595247735118c556d1f435259",
+  "prompts": {},
+  "sessions": {
+    "s_2baa6de7b7fa82": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4431c293-ac8a-4abe-9103-ab44e850eaa9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "mhenrixon <mikael@mhenrixon.com>"
+    }
+  }
+}
