@@ -20,7 +20,8 @@
     "checkout_sessions:read",
     "checkout_sessions:write",
     "webhook_endpoints:read",
-    "webhook_endpoints:write"
+    "webhook_endpoints:write",
+    "webhook_listeners:write"
   ],
   "authorizer_key_scopes": ["transfers:authorize"],
   "per_transfer_limit": 10.0,

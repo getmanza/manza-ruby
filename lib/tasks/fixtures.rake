@@ -45,7 +45,9 @@
 # lib/tasks/staging_fixture_state.json.
 #
 #   1. `release_api_transfers` and `release_api_webhook_authorization`
-#      on for the fixture entity.
+#      on for the fixture entity, and `release_webhook_listeners` (the
+#      webhook_listeners specs; without it create answers 403 "Feature not
+#      enabled").
 #   2. MANZA_STAGING_API_KEY holds the scopes in the declared state,
 #      `beneficiaries:write` and `beneficiaries:request_trust` among them,
 #      and `transfers:authorize`: the authorize_same_key cassette records
@@ -137,6 +139,7 @@ module Fixtures
       MANZA_FIXTURE_ENABLED_WEBHOOK_ID
       MANZA_FIXTURE_DISABLED_WEBHOOK_ID
       MANZA_FIXTURE_DELETABLE_WEBHOOK_ID
+      MANZA_FIXTURE_WEBHOOK_DELIVERY_ID
       MANZA_FIXTURE_CHECKOUT_SESSION_ID
       MANZA_FIXTURE_TRANSFER_DRAFT_ID
       MANZA_FIXTURE_TRUSTED_EXTERNAL_ACCOUNT_ID
@@ -362,6 +365,12 @@ module Fixtures
       @ids["MANZA_FIXTURE_DISABLED_WEBHOOK_ID"] = disabled_id
 
       @ids["MANZA_FIXTURE_DELETABLE_WEBHOOK_ID"] = create_webhook_endpoint!("deletable")
+
+      # A test ping gives the webhook_deliveries specs a delivery to list, get
+      # and retry. It fails only after its last retry (~28h), so the retry
+      # spec records the refusal of a delivery that has not failed.
+      ping = @client.webhook_endpoints.test_endpoint(@ids.fetch("MANZA_FIXTURE_WEBHOOK_ID"))
+      @ids["MANZA_FIXTURE_WEBHOOK_DELIVERY_ID"] = ping.body.fetch("delivery_id")
     end
 
     def create_webhook_endpoint!(suffix)

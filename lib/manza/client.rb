@@ -107,8 +107,17 @@ module Manza
       payments
     end
 
+    def webhook_deliveries
+      @webhook_deliveries ||= Resources::WebhookDeliveries.new(self)
+    end
+
     def webhook_endpoints
       @webhook_endpoints ||= Resources::WebhookEndpoints.new(self)
+    end
+
+    # Listen sessions (beta).
+    def webhook_listeners
+      @webhook_listeners ||= Resources::WebhookListeners.new(self)
     end
 
     # Performs an HTTP request and returns a {Manza::Response} on
@@ -130,6 +139,34 @@ module Manza
       raise ConnectionError, "Request timed out after #{timeout}s: #{e.message}"
     rescue Faraday::ConnectionFailed => e
       raise ConnectionError, "Connection failed: #{e.message}"
+    end
+
+    # Translates a non-2xx {Manza::Response} into the matching
+    # {Manza::Error} subclass. The listen stream, which reads outside the
+    # Faraday connection, raises through it too.
+    #
+    # @api private
+    def build_error(response)
+      payload = error_payload(response.body)
+      message = payload["message"]
+      kwargs = error_kwargs(response, payload)
+
+      if response.status == 422 && payload["type"] == "plan_limit_reached"
+        return PlanLimitReachedError.new(
+          message || "Plan limit reached", kind: payload["kind"], current: payload["current"], max: payload["max"], **kwargs
+        )
+      end
+
+      if response.status == 403 && payload["type"] == "entity_restricted"
+        return EntityRestrictedError.new(message || "Entity is restricted", **kwargs)
+      end
+
+      if (mapping = ERROR_BY_STATUS[response.status])
+        klass, default_message = mapping
+        return klass.new(message || default_message, **kwargs)
+      end
+
+      build_special_error(response, payload, message, kwargs)
     end
 
     private
@@ -171,25 +208,6 @@ module Manza
       422 => [ValidationError, "Validation failed"]
     }.freeze
     private_constant :ERROR_BY_STATUS
-
-    def build_error(response)
-      payload = error_payload(response.body)
-      message = payload["message"]
-      kwargs = error_kwargs(response, payload)
-
-      if response.status == 422 && payload["type"] == "plan_limit_reached"
-        return PlanLimitReachedError.new(
-          message || "Plan limit reached", kind: payload["kind"], current: payload["current"], max: payload["max"], **kwargs
-        )
-      end
-
-      if (mapping = ERROR_BY_STATUS[response.status])
-        klass, default_message = mapping
-        return klass.new(message || default_message, **kwargs)
-      end
-
-      build_special_error(response, payload, message, kwargs)
-    end
 
     def error_payload(body)
       return {} unless body.is_a?(Hash) && body["error"].is_a?(Hash)

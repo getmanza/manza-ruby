@@ -19,6 +19,15 @@ RSpec.describe Manza::Resources::PaymentLinks do
     end
   end
 
+  # Read-only, so it can share the get cassette.
+  describe "#get reversal fields", vcr: { cassette_name: "payment_links/get" } do
+    it "passes reversed_amount through" do
+      response = client.payment_links.get(fixture_id("MANZA_FIXTURE_PAYMENT_LINK_ID"))
+
+      expect(response.body["reversed_amount"]).to be_a(String)
+    end
+  end
+
   describe "#create", vcr: { cassette_name: "payment_links/create" } do
     it "creates a payment link" do
       response = client.payment_links.create(

@@ -30,4 +30,14 @@ RSpec.describe Manza::Resources::CheckoutSessions do
       expect(response.body["status"]).to be_a(String)
     end
   end
+
+  # Read-only, so it can share the get cassette. The fixture session is
+  # never paid: its `transaction`, and so `transaction.reversals`, is nil.
+  describe "#get reversal fields", vcr: { cassette_name: "checkout_sessions/get" } do
+    it "passes reversed_amount through" do
+      response = client.checkout_sessions.get(fixture_id("MANZA_FIXTURE_CHECKOUT_SESSION_ID"))
+
+      expect(response.body["reversed_amount"]).to be_a(String)
+    end
+  end
 end
