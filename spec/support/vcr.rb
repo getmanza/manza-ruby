@@ -28,10 +28,17 @@
 #       next_cursor    → "<NEXT_CURSOR>" (encodes a real non-fixture record)
 #       balance, account_balance_after → "1000.0" (synthetic decimal)
 #       daily_authorized_total → "0.0" (synthetic decimal)
+#       stream_url     → everything after /webhook_listeners/stream/ → "<STREAM_TOKEN>"
 # Even if a developer pastes a real key into a test or pulls one
 # from .env, the committed cassette is scrubbed.
 
 require "json"
+
+# Metadata for an example whose cassette the next `rake fixtures:record`
+# writes. Pending in replay until then, so the suite stays green without
+# the cassette; run for real while recording. Once the cassette exists the
+# example passes and RSpec fails it as fixed: delete the metadata then.
+AWAITING_RECORD = (ENV["VCR_RECORD"] ? {} : { pending: "cassette not recorded yet: run rake fixtures:record" }).freeze
 
 # Real fixture IDs from the developer's .env, used to identify which
 # entries in a list-endpoint response are ours (i.e. seeded by
@@ -98,7 +105,11 @@ SENSITIVE_FIELD_PLACEHOLDERS = {
   "balance" => "1000.0",
   "account_balance_after" => "1000.0",
   # The authorizer's last-24-hours usage: grows with every record run.
-  "daily_authorized_total" => "0.0"
+  "daily_authorized_total" => "0.0",
+  # A listen session's stream URL ends in a signed stream token (a
+  # MessageVerifier string over the session id, whose Base64 may hold "/"):
+  # keep the host and mount path, drop everything after the mount.
+  "stream_url" => ->(url) { url.sub(%r{(/webhook_listeners/stream/).*\z}m, "\\1<STREAM_TOKEN>") }
 }.freeze
 
 # Recursively replace sensitive field values with placeholders.
@@ -109,6 +120,7 @@ def scrub_sensitive_fields!(value)
     changed = false
     value.each do |k, v|
       placeholder = SENSITIVE_FIELD_PLACEHOLDERS[k]
+      placeholder = placeholder.call(v) if placeholder.respond_to?(:call) && v.is_a?(String)
       if placeholder && v.is_a?(String) && v != placeholder
         value[k] = placeholder
         changed = true

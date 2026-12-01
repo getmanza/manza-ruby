@@ -113,7 +113,52 @@ manza.webhook_endpoints.test_endpoint("01a0...")
 manza.webhook_endpoints.regenerate_secret("01a0...")
 manza.webhook_endpoints.enable("01a0...")
 manza.webhook_endpoints.disable("01a0...")
+manza.webhook_endpoints.retry_failed("01a0...")  # 202 {status: "queued", count}: failed deliveries of the last 7 days
+
+manza.webhook_deliveries.list("01a0...", status: "failed")  # an endpoint's deliveries
+manza.webhook_deliveries.get("01a5...")                      # adds payload and response_body
+manza.webhook_deliveries.retry("01a5...")                    # 202; a delivery that has not failed raises ValidationError (state_error)
 ```
+
+`event_type` is an open string. `Manza::WebhookEvents` names the reversal events
+(`PAYMENT_LINK_REFUNDED`, `CHECKOUT_SESSION_CHARGED_BACK`, …; the `*_DISPUTE_OPENED`
+ones are South Africa only, and every one is sent only to an endpoint that subscribes
+to it by name). Their `data.reversal`, and each entry of a checkout session's
+`transaction.reversals`, carries open-string `kind`, `status` and `resolution`, with
+the values known today in `Manza::Reversal`. Payment links and checkout sessions carry
+`reversed_amount`.
+
+## Listen sessions (beta)
+
+A copy of the entity's webhook events streamed to a local tool, with no public endpoint
+(what `manza listen` uses). Needs the `webhook_listeners:write` scope;
+`authorizer: true` also mirrors transfer-authorization challenges and needs
+`transfers:authorize`. Beta: this surface may change in a minor release.
+
+```ruby
+listener = manza.webhook_listeners.create(events: ["payment_link.paid"]).body  # [] = every event; 12h session
+
+manza.webhook_listeners.stream(listener) do |event|
+  case event
+  when Manza::ListenerEvent   # id (delivery), event_type, event_id, body (the exact JSON text), stream_id
+    timestamp = Time.now.to_i
+    signature = Manza::Webhook.sign(payload: event.body, timestamp: timestamp, secret: listener["signing_secret"])
+    # POST event.body to the local server with X-Manza-Signature / X-Manza-Timestamp
+  when Manza::ListenerClosed  # reason: closed, revoked or key_changed; the stream ends here
+    warn "listen session #{event.reason}"
+  end
+end
+
+manza.webhook_listeners.close(listener["id"])
+```
+
+The stream reconnects a dropped connection with `Last-Event-ID` (0.5s to 10s backoff,
+honouring a 429's `Retry-After`), so no frame the server still keeps (about 5 minutes)
+is lost or repeated; pass `last_event_id:` to resume after a `stream_id` from an earlier
+run. It raises, ending the stream, on a refused connect (every refusal is a
+`Manza::ForbiddenError`; an expired session answers the reconnect with
+`Manza::NotFoundError`), on a first connect that fails, and when `stream_url` is not on
+the client's base URL. Without a block, `stream` returns an Enumerator.
 
 ## Machine-authorized transfers
 
@@ -204,7 +249,7 @@ Every non-2xx response raises a subclass of `Manza::Error`:
 | Status | Class |
 |---|---|
 | 401 | `Manza::AuthenticationError` |
-| 403 | `Manza::ForbiddenError` |
+| 403 | `Manza::ForbiddenError`; `Manza::EntityRestrictedError` (a subclass) for `type` `entity_restricted`, while staff keep the entity read-only |
 | 400 | `Manza::ValidationError` (malformed request, e.g. bad `limit`/`cursor`) |
 | 404 | `Manza::NotFoundError` |
 | 409 | `Manza::ConflictError` (carries `#payment_id` for a duplicate `client_reference`) |

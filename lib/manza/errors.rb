@@ -38,6 +38,11 @@ module Manza
   # not yet active, OR the API feature flag is off for this entity.
   class ForbiddenError < Error; end
 
+  # 403 with `type` "entity_restricted" — staff keep the entity read-only,
+  # so every endpoint refuses until the restriction is lifted. Retrying
+  # does not help; contact Manza support.
+  class EntityRestrictedError < ForbiddenError; end
+
   # 404 — the requested resource does not exist (or this entity cannot
   # see it).
   class NotFoundError < Error; end

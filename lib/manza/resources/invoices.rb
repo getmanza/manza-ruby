@@ -44,7 +44,12 @@ module Manza
       # `account` (`id`, `name`, `currency_code`, and `rib` in Morocco or
       # `account_number` in South Africa) and `payment_link` once one
       # exists. A plan that caps invoices raises
-      # {Manza::PlanLimitReachedError}.
+      # {Manza::PlanLimitReachedError}. A `reference` over 64 characters
+      # raises {Manza::ValidationError} (`param` "reference").
+      #
+      # A key holding `invoices:auto_approve` gets the invoice `approved`
+      # at once; with a `send_to_email` it is also sent (`sent`, `sent_at`
+      # set), without one it stays `approved` with `sent_at` nil.
       def create(**attributes)
         http_post("api/invoices", body: attributes)
       end
@@ -59,11 +64,20 @@ module Manza
       end
 
       # POST /api/invoices/:id/send
+      #
+      # Emails an `approved` or `overdue` invoice (an overdue one stays
+      # `overdue` and gets `sent_at`). An invoice without a usable
+      # `send_to_email` raises {Manza::ValidationError} (422, `param`
+      # "send_to_email") and is left as it was: set the address with
+      # {#update}, or mark it as paid or cancel it.
       def send_invoice(id)
         http_post(encode_path("api/invoices", id, "send"))
       end
 
       # POST /api/invoices/:id/mark_as_paid
+      #
+      # Takes a `sent`, `overdue` or unsent `approved` invoice. A credit
+      # note raises {Manza::ValidationError} (`state_error`).
       def mark_as_paid(id)
         http_post(encode_path("api/invoices", id, "mark_as_paid"))
       end
@@ -74,6 +88,12 @@ module Manza
       end
 
       # POST /api/invoices/:id/credit_note
+      #
+      # A credit note's `due_date` is always nil (an update that sets one
+      # raises {Manza::ValidationError}), and its `status` is one of draft,
+      # pending_approval, declined, approved, sent or cancelled. Cancelling
+      # one in `pending_approval` raises {Manza::ValidationError}
+      # (`state_error`).
       def credit_note(id)
         http_post(encode_path("api/invoices", id, "credit_note"))
       end

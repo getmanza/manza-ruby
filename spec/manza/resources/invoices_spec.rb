@@ -92,6 +92,30 @@ RSpec.describe Manza::Resources::Invoices do
     end
   end
 
+  # A reference holds at most 64 characters; a longer one is refused and
+  # nothing is created.
+  describe "#create with a reference over 64 characters", **AWAITING_RECORD,
+           vcr: { cassette_name: "invoices/create_long_reference" } do
+    it "raises ValidationError with param reference" do
+      expect do
+        client.invoices.create(
+          customer_id: fixture_id("MANZA_FIXTURE_CUSTOMER_ID"),
+          account_id: fixture_id("MANZA_FIXTURE_ACCOUNT_ID"),
+          currency_code: "MAD",
+          issue_date: "2026-12-01",
+          due_date: "2026-12-31",
+          reference: "R" * 65,
+          items: [
+            { description: "SDK fixture line", quantity: 1, unit_price: "100.00" }
+          ]
+        )
+      end.to raise_error(Manza::ValidationError) { |e|
+        expect(e.status).to eq(422)
+        expect(e.param).to eq("reference")
+      }
+    end
+  end
+
   describe "#update", vcr: { cassette_name: "invoices/update" } do
     it "updates an invoice" do
       response = client.invoices.update(
@@ -107,25 +131,26 @@ RSpec.describe Manza::Resources::Invoices do
     end
   end
 
-  # The state-transition specs (send/mark_as_paid/cancel/
-  # credit_note) need an invoice in the
-  # `approved` state. The public API does not currently expose a
-  # transition into that state — the back-office UI is the only
-  # path. These specs are pending and will be enabled once the API
-  # surfaces an approve endpoint or we add an admin-side helper.
-  describe "#send_invoice", skip: "pending API approve endpoint" do
+  # The state-transition specs (send/mark_as_paid/cancel/credit_note) need
+  # an `approved` invoice. The API approves one at create time only for a
+  # key holding `invoices:auto_approve`, and on the fixture key that scope
+  # would approve every seeded invoice too (the update and delete specs need
+  # `pending_approval`). Since 2.1 the API refuses a send without a usable
+  # `send_to_email` (422, `param` "send_to_email") and refuses a credit
+  # note's mark_as_paid (422 `state_error`); see CHANGELOG "Server behaviour".
+  describe "#send_invoice", skip: "needs an approved invoice (invoices:auto_approve)" do
     it "sends the invoice"
   end
 
-  describe "#mark_as_paid", skip: "pending API approve endpoint" do
+  describe "#mark_as_paid", skip: "needs an approved invoice (invoices:auto_approve)" do
     it "marks an invoice as paid"
   end
 
-  describe "#cancel", skip: "pending API approve endpoint" do
+  describe "#cancel", skip: "needs an approved invoice (invoices:auto_approve)" do
     it "cancels an invoice"
   end
 
-  describe "#credit_note", skip: "pending API approve endpoint" do
+  describe "#credit_note", skip: "needs an approved invoice (invoices:auto_approve)" do
     it "creates a credit note"
   end
 

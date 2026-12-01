@@ -14,6 +14,7 @@ require "manza"
 require_relative "support/fixture_ids"
 require_relative "support/vcr"
 require_relative "support/client_helpers"
+require_relative "support/sse_stub_server"
 
 RSpec.configure do |config|
   config.example_status_persistence_file_path = ".rspec_status"

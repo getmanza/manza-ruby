@@ -58,6 +58,16 @@ module Manza
         http_post(encode_path("api/webhook_endpoints", id, "enable"))
       end
 
+      # POST /api/webhook_endpoints/:id/retry_failed
+      #
+      # Queues the endpoint's failed deliveries of the last 7 days again (at
+      # most 500): 202 `{status: "queued", count}`. A disabled endpoint raises
+      # {Manza::ValidationError} with `type` "state_error". One delivery:
+      # {WebhookDeliveries#retry}.
+      def retry_failed(id)
+        http_post(encode_path("api/webhook_endpoints", id, "retry_failed"))
+      end
+
       # POST /api/webhook_endpoints/:id/disable
       def disable(id)
         http_post(encode_path("api/webhook_endpoints", id, "disable"))

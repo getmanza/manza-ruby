@@ -117,7 +117,9 @@ RSpec.describe Manza::Client do
         invoices: Manza::Resources::Invoices,
         payment_links: Manza::Resources::PaymentLinks,
         payee_trust_requests: Manza::Resources::PayeeTrustRequests,
-        webhook_endpoints: Manza::Resources::WebhookEndpoints
+        webhook_deliveries: Manza::Resources::WebhookDeliveries,
+        webhook_endpoints: Manza::Resources::WebhookEndpoints,
+        webhook_listeners: Manza::Resources::WebhookListeners
       }
       modules.each do |accessor, klass|
         expect(client.public_send(accessor)).to be_a(klass)
@@ -188,6 +190,28 @@ RSpec.describe Manza::Client do
       expect { client.entity.get }.to raise_error(Manza::ValidationError) { |e|
         expect(e).not_to be_a(Manza::PlanLimitReachedError)
         expect(e.param).to eq("customer_id")
+      }
+    end
+
+    # The API's body verbatim (getmanza/app app/controllers/api/base_controller.rb),
+    # sent on every endpoint while staff keep the entity read-only.
+    it "maps 403 entity_restricted to EntityRestrictedError, a ForbiddenError" do
+      stub_error(403, { type: "entity_restricted", message: "Entity is restricted" })
+
+      expect { client.entity.get }.to raise_error(Manza::EntityRestrictedError) { |e|
+        expect(e).to be_a(Manza::ForbiddenError)
+        expect(e.status).to eq(403)
+        expect(e.type).to eq("entity_restricted")
+        expect(e.message).to eq("Entity is restricted")
+        expect(e.to_h).to include(error: "EntityRestrictedError")
+      }
+    end
+
+    it "keeps any other 403 a plain ForbiddenError" do
+      stub_error(403, { type: "insufficient_scope", message: "Missing scope" })
+
+      expect { client.entity.get }.to raise_error(Manza::ForbiddenError) { |e|
+        expect(e).not_to be_a(Manza::EntityRestrictedError)
       }
     end
 
