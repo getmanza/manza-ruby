@@ -103,9 +103,11 @@ SENSITIVE_FIELD_PLACEHOLDERS = {
   # A listen session's stream URL ends in a signed stream token (a
   # MessageVerifier string over the session id, whose Base64 may hold "/"):
   # keep the host and mount path, drop everything after the mount.
-  # Fails closed: a URL off that mount is replaced whole.
+  # Fails closed: a URL whose path (before any ? or #) is off that mount is
+  # replaced whole.
   "stream_url" => lambda { |url|
-    url.include?("/webhook_listeners/stream/") ? url.sub(%r{(/webhook_listeners/stream/).*\z}m, "\\1<STREAM_TOKEN>") : "<STREAM_URL>"
+    path = url[/\A[^?#]*/]
+    path.include?("/webhook_listeners/stream/") ? url.sub(%r{(/webhook_listeners/stream/).*\z}m, "\\1<STREAM_TOKEN>") : "<STREAM_URL>"
   }
 }.freeze
 

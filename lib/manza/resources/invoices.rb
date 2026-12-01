@@ -68,8 +68,10 @@ module Manza
       # Emails an `approved` or `overdue` invoice (an overdue one stays
       # `overdue` and gets `sent_at`). An invoice without a usable
       # `send_to_email` raises {Manza::ValidationError} (422, `param`
-      # "send_to_email") and is left as it was: set the address with
-      # {#update}, or mark it as paid or cancel it.
+      # "send_to_email") and is left as it was. The address can be set only
+      # while the invoice is editable (draft, pending_approval or declined:
+      # on {#create} or {#update}); an approved or overdue one without it can
+      # only be marked as paid or cancelled.
       def send_invoice(id)
         http_post(encode_path("api/invoices", id, "send"))
       end
