@@ -124,7 +124,7 @@ manza.webhook_deliveries.retry("01a5...")                    # 202; a delivery t
 (`PAYMENT_LINK_REFUNDED`, `CHECKOUT_SESSION_CHARGED_BACK`, …; the `*_DISPUTE_OPENED`
 ones are South Africa only, and every one is sent only to an endpoint that subscribes
 to it by name). Their `data.reversal`, and each entry of a checkout session's
-`transaction.reversals`, carries open-string `kind`, `status` and `resolution`, with
+`transaction.reversals` (once paid; an unpaid session's `transaction` is nil), carries open-string `kind`, `status` and `resolution`, with
 the values known today in `Manza::Reversal`. Payment links and checkout sessions carry
 `reversed_amount`.
 
@@ -155,9 +155,11 @@ manza.webhook_listeners.close(listener["id"])
 The stream reconnects a dropped connection with `Last-Event-ID` (0.5s to 10s backoff,
 honouring a 429's `Retry-After`), so no frame the server still keeps (about 5 minutes)
 is lost or repeated; pass `last_event_id:` to resume after a `stream_id` from an earlier
-run. It raises, ending the stream, on a refused connect (every refusal is a
-`Manza::ForbiddenError`; an expired session answers the reconnect with
-`Manza::NotFoundError`), and on a first connect that fails. The stream is read on the
+run. It raises, ending the stream, on a refused connect with the class for its status
+(`Manza::ForbiddenError` for the API's 403, `Manza::NotFoundError` when an expired session
+answers a reconnect, `Manza::AuthenticationError` for a 401, and on the first connect
+`Manza::RateLimitError` or `Manza::ServerError` too), on a first connect that fails
+(`Manza::ConnectionError`), and on a malformed frame. The stream is read on the
 client's base URL (an absolute `stream_url` gives only its path), so the key never leaves
 the API host. Without a block, `stream` returns an Enumerator.
 

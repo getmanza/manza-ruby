@@ -26,8 +26,12 @@ RSpec.describe Manza::Resources::WebhookListeners do
   describe "#close", vcr: { cassette_name: "webhook_listeners/close" } do
     it "closes the session" do
       id = client.webhook_listeners.create.body["id"]
+      closed = client.webhook_listeners.close(id)
 
-      expect(client.webhook_listeners.close(id).status).to eq(204)
+      expect(closed.status).to eq(204)
+    ensure
+      # A session left open holds one of the entity's 10 slots for 12 hours.
+      client.webhook_listeners.close(id) if id && !closed&.success?
     end
   end
 

@@ -2,7 +2,8 @@
 
 module Manza
   # Webhook event type names, for `webhook_endpoints.create(events:)`,
-  # `webhook_listeners.create(events:)` and matching a delivery's `event`.
+  # `webhook_listeners.create(events:)` and matching a delivery's
+  # `event_type` (the `event` of its payload).
   # The API adds events over time: treat `event_type` as an open string and
   # ignore names you do not handle.
   module WebhookEvents

@@ -32,7 +32,9 @@ Synced to the Manza API at getmanza/app `f9c74dc9df` (API version still
   then a `Manza::ListenerClosed` (`id`, `reason`) that ends the stream and is
   returned. A dropped connection is reopened with `Last-Event-ID` (backoff
   0.5s to 10s, at least a 429's `Retry-After`); a refused connect, a first
-  connect that fails, a non-event-stream answer or a malformed frame raises.
+  connect that fails, a non-event-stream answer or a malformed frame (a
+  `webhook` frame missing a non-empty `id`, `event_type`, `event_id` or `body`,
+  or a `listener_closed` frame whose data is not JSON) raises.
   The stream is read on the client's base URL: an absolute `stream_url`
   gives only its path and query, so the API key never leaves the API host.
   Needs the new API key scope `webhook_listeners:write`
@@ -80,8 +82,9 @@ The API changed these without a wire-shape change; the SDK is unchanged.
   `transaction_type` may be `Bill Payment`, `Mobile Top-up`, `Card Payment
   Refund`, `Card Payment Reversed` or `Card Payment Reversal Undone`.
 - The 403s "API access not enabled" and "Feature not enabled" for the API,
-  webhooks, payment links and invoicing are gone; Morocco always takes
-  `transfer_method` `instant`. The `ip_not_allowed` 403 has a new message.
+  webhooks, payment links and invoicing are gone, as is the flag that gated
+  `transfer_method` `instant` in Morocco: `instant` is now always accepted
+  there (`standard` still is too). The `ip_not_allowed` 403 has a new message.
 
 ### Changed (cassettes)
 

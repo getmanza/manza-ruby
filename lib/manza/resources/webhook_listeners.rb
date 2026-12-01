@@ -62,13 +62,17 @@ module Manza
       # A dropped connection is reopened with `Last-Event-ID`, backing off
       # from 0.5s to 10s (at least a 429's `Retry-After`), so no frame the
       # server still keeps is lost or repeated. Raises, ending the stream:
-      # - a {Manza::Error} for a 3xx (never followed) or a 4xx other than
-      #   429: every connect refusal is a {Manza::ForbiddenError}, and an
-      #   expired session answers the reconnect with {Manza::NotFoundError},
-      #   so create a new one;
+      # - the {Manza::Error} subclass for the status of a refused connect:
+      #   {Manza::ForbiddenError} for a 403 (the API refuses a connect with
+      #   403), {Manza::NotFoundError} for the 404 an expired session answers
+      #   a reconnect with (create a new one), {Manza::AuthenticationError}
+      #   for a 401, and on the first connect also {Manza::RateLimitError}
+      #   (429) or {Manza::ServerError} (5xx); a 3xx (never followed) raises
+      #   a plain {Manza::Error};
       # - {Manza::ConnectionError} when the first connect fails;
-      # - {Manza::Error} for a 2xx that is not `text/event-stream`, or a
-      #   webhook frame without `id`, `event_type`, `event_id` and `body`;
+      # - {Manza::Error} for a 2xx that is not `text/event-stream`, a webhook
+      #   frame without a non-empty `id`, `event_type`, `event_id` and `body`,
+      #   or a `listener_closed` frame whose data is not a JSON object;
       # - {Manza::ArgumentError} when `stream_url` is blank or has no path.
       # The stream is always read on the client's base URL: an absolute
       # `stream_url` gives only its path and query, so the API key never

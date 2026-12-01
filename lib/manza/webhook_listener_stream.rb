@@ -105,7 +105,7 @@ module Manza
       def webhook_event(stream_id)
         frame = parse_data
         fields = frame.values_at("id", "event_type", "event_id")
-        unless fields.all? { |v| v.is_a?(String) && !v.empty? } && frame["body"].is_a?(String)
+        unless (fields + [frame["body"]]).all? { |v| v.is_a?(String) && !v.empty? }
           raise Manza::Error, "malformed webhook frame #{stream_id.inspect}: missing id, event_type, event_id or body"
         end
 
@@ -115,8 +115,6 @@ module Manza
       def listener_closed
         frame = parse_data
         ListenerClosed.new(id: frame["id"], reason: frame["reason"])
-      rescue Manza::Error
-        ListenerClosed.new(id: nil, reason: nil)
       end
 
       def parse_data
@@ -268,8 +266,9 @@ module Manza
       raise Manza::ArgumentError, "webhook listener has no stream_url" if @stream_url.to_s.empty?
 
       ref = parse_uri(@stream_url, "webhook listener stream_url")
+      raise Manza::ArgumentError, "webhook listener stream_url has no path" if ref.path.to_s.sub(%r{\A/+}, "").empty?
+
       path = ref.relative? ? @stream_url : [ref.path, ref.query].compact.join("?")
-      raise Manza::ArgumentError, "webhook listener stream_url has no path" if path.sub(%r{\A/+}, "").empty?
 
       parse_uri("#{client.base_url}/#{path.sub(%r{\A/+}, "")}", "stream_url")
     end

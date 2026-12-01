@@ -200,6 +200,26 @@ RSpec.describe Manza::WebhookListenerStream do
     expect(server.requests.first[:path]).to eq(token_path)
   end
 
+  it "raises on a webhook frame with an empty body" do
+    server = serve(SseStubServer.stream(SseStubServer.frame(event: "webhook", id: "9", data: webhook_data.merge(body: ""))))
+
+    expect { stream_for(server).each { nil } }.to raise_error(Manza::Error, /malformed webhook frame "9"/)
+  end
+
+  it "raises on a listener_closed frame whose data is not JSON" do
+    server = serve(SseStubServer.stream(SseStubServer.frame(event: "listener_closed", data: "not json")))
+
+    expect { stream_for(server).each { nil } }.to raise_error(Manza::Error, /malformed frame/)
+  end
+
+  it "refuses a stream_url with only a query" do
+    server = serve
+
+    expect { stream_for(server, url: "https://elsewhere.example?token=1").each { nil } }.to raise_error(Manza::ArgumentError)
+    expect { stream_for(server, url: "?token=1").each { nil } }.to raise_error(Manza::ArgumentError)
+    expect(server.requests).to be_empty
+  end
+
   it "reads an absolute stream_url's path on the API host, never sending the key to its host" do
     server = serve(SseStubServer.stream(closed_frame))
 

@@ -71,11 +71,13 @@ RSpec.describe Manza::Resources::WebhookEndpoints do
   end
 
   describe "#retry_failed", vcr: { cassette_name: "webhook_endpoints/retry_failed" } do
-    it "queues the endpoint's failed deliveries" do
+    # The seeded endpoint has no failed delivery yet (one fails only after
+    # ~28h of retries), so this records the answer's shape with count 0.
+    it "answers 202 queued with the count of failed deliveries it queued" do
       response = client.webhook_endpoints.retry_failed(fixture_id("MANZA_FIXTURE_WEBHOOK_ID"))
 
       expect(response.status).to eq(202)
-      expect(response.body).to include("status" => "queued", "count" => Integer)
+      expect(response.body).to eq("status" => "queued", "count" => 0)
     end
   end
 
