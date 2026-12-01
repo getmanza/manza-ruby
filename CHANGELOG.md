@@ -32,11 +32,16 @@ Synced to the Manza API at getmanza/app `f9c74dc9df` (API version still
   then a `Manza::ListenerClosed` (`id`, `reason`) that ends the stream and is
   returned. A dropped connection is reopened with `Last-Event-ID` (backoff
   0.5s to 10s, at least a 429's `Retry-After`); a refused connect, a first
-  connect that fails, a non-event-stream answer, a malformed frame or a
-  `stream_url` off the client's base URL raises. Needs the new API key scope
-  `webhook_listeners:write` (`Manza::Resources::WebhookListeners::SCOPE`).
-  Mirrors manza-go 2.0.1's `WebhookListeners`, except that Go ends silently
-  on `listener_closed` where Ruby yields and returns it.
+  connect that fails, a non-event-stream answer or a malformed frame raises.
+  The stream is read on the client's base URL: an absolute `stream_url`
+  gives only its path and query, so the API key never leaves the API host.
+  Needs the new API key scope `webhook_listeners:write`
+  (`Manza::Resources::WebhookListeners::SCOPE`). Mirrors manza-go 2.0.1's
+  `WebhookListeners`, with two differences: Go ends silently on
+  `listener_closed` where Ruby yields and returns it, and Go refuses a
+  `stream_url` whose host differs from the base URL's, where Ruby keeps the
+  base host. Staging answers `stream_url` on `staging.zazu.ma` to a client on
+  `ma.manza.dev`, which Go's rule refuses.
 - `Manza::EntityRestrictedError`, a `Manza::ForbiddenError` raised for a 403
   whose `type` is `entity_restricted`: staff keep the entity read-only and
   every endpoint refuses until they lift it.
@@ -80,11 +85,12 @@ The API changed these without a wire-shape change; the SDK is unchanged.
 
 ### Changed (cassettes)
 
-Every cassette is re-recorded against staging. New cassettes an SDK
-replaying `cassettes-v2.1.0` can use:
+Every cassette is re-recorded against staging. New cassettes, and changed
+requests, an SDK replaying `cassettes-v2.1.0` sends:
 
 | Cassette | Request |
 |---|---|
+| `invoices/create` | `POST https://ma.manza.dev/api/invoices` with new dates (`issue_date` `2026-12-01`, `due_date` `2026-12-31`) |
 | `webhook_deliveries/list` | `GET https://ma.manza.dev/api/webhook_endpoints/fixture-webhook-id/deliveries?limit=10` |
 | `webhook_deliveries/list_invalid_status` | `GET https://ma.manza.dev/api/webhook_endpoints/fixture-webhook-id/deliveries?limit=100&status=bounced`: 400, `param` `status` |
 | `webhook_deliveries/get` | `GET https://ma.manza.dev/api/webhook_deliveries/fixture-webhook-delivery-id` |

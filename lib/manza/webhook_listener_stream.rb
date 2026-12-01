@@ -260,30 +260,24 @@ module Manza
       text
     end
 
-    # The stream_url, relative or absolute, resolved against the client's
-    # base URL. Any other scheme, host or port is refused: the API key is
-    # never sent elsewhere.
+    # The stream_url's path and query on the client's base URL. An absolute
+    # stream_url's own scheme and host are ignored, so the API key never
+    # leaves the API host: staging answers with a legacy host
+    # (staging.zazu.ma) while clients talk to ma.manza.dev, the same app.
     def target_uri
       raise Manza::ArgumentError, "webhook listener has no stream_url" if @stream_url.to_s.empty?
 
       ref = parse_uri(@stream_url, "webhook listener stream_url")
-      return parse_uri("#{client.base_url}/#{@stream_url.sub(%r{\A/+}, "")}", "stream_url") if ref.relative?
+      path = ref.relative? ? @stream_url : [ref.path, ref.query].compact.join("?")
+      raise Manza::ArgumentError, "webhook listener stream_url has no path" if path.sub(%r{\A/+}, "").empty?
 
-      base = parse_uri(client.base_url, "base URL")
-      return ref if origin(ref) == origin(base)
-
-      # The path carries the signed stream token: leave it out.
-      raise Manza::ArgumentError, "webhook listener stream_url #{ref.scheme}://#{ref.host} is not on the API host #{base.host}"
+      parse_uri("#{client.base_url}/#{path.sub(%r{\A/+}, "")}", "stream_url")
     end
 
     def parse_uri(text, what)
       URI.parse(text)
     rescue URI::InvalidURIError
       raise Manza::ArgumentError, "#{what} is not a URL"
-    end
-
-    def origin(uri)
-      [uri.scheme.to_s.downcase, uri.host.to_s.downcase, uri.port]
     end
 
     def monotonic_now

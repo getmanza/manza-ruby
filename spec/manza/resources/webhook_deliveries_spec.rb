@@ -9,7 +9,7 @@ require "spec_helper"
 RSpec.describe Manza::Resources::WebhookDeliveries do
   let(:client) { manza_client }
 
-  describe "#list", **AWAITING_RECORD, vcr: { cassette_name: "webhook_deliveries/list" } do
+  describe "#list", vcr: { cassette_name: "webhook_deliveries/list" } do
     it "returns a Page of the endpoint's deliveries" do
       page = client.webhook_deliveries.list(fixture_id("MANZA_FIXTURE_WEBHOOK_ID"), limit: 10)
 
@@ -21,8 +21,7 @@ RSpec.describe Manza::Resources::WebhookDeliveries do
     end
   end
 
-  describe "#list with an unknown status", **AWAITING_RECORD,
-           vcr: { cassette_name: "webhook_deliveries/list_invalid_status" } do
+  describe "#list with an unknown status", vcr: { cassette_name: "webhook_deliveries/list_invalid_status" } do
     it "raises ValidationError with param status" do
       expect { client.webhook_deliveries.list(fixture_id("MANZA_FIXTURE_WEBHOOK_ID"), status: "bounced") }
         .to raise_error(Manza::ValidationError) { |e|
@@ -32,7 +31,7 @@ RSpec.describe Manza::Resources::WebhookDeliveries do
     end
   end
 
-  describe "#get", **AWAITING_RECORD, vcr: { cassette_name: "webhook_deliveries/get" } do
+  describe "#get", vcr: { cassette_name: "webhook_deliveries/get" } do
     it "returns the delivery with its payload and response body" do
       response = client.webhook_deliveries.get(fixture_id("MANZA_FIXTURE_WEBHOOK_DELIVERY_ID"))
 
@@ -42,8 +41,7 @@ RSpec.describe Manza::Resources::WebhookDeliveries do
     end
   end
 
-  describe "#retry on a delivery that has not failed", **AWAITING_RECORD,
-           vcr: { cassette_name: "webhook_deliveries/retry_not_failed" } do
+  describe "#retry on a delivery that has not failed", vcr: { cassette_name: "webhook_deliveries/retry_not_failed" } do
     it "raises ValidationError with type state_error" do
       expect { client.webhook_deliveries.retry(fixture_id("MANZA_FIXTURE_WEBHOOK_DELIVERY_ID")) }
         .to raise_error(Manza::ValidationError) { |e|

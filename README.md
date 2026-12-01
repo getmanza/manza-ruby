@@ -157,8 +157,9 @@ honouring a 429's `Retry-After`), so no frame the server still keeps (about 5 mi
 is lost or repeated; pass `last_event_id:` to resume after a `stream_id` from an earlier
 run. It raises, ending the stream, on a refused connect (every refusal is a
 `Manza::ForbiddenError`; an expired session answers the reconnect with
-`Manza::NotFoundError`), on a first connect that fails, and when `stream_url` is not on
-the client's base URL. Without a block, `stream` returns an Enumerator.
+`Manza::NotFoundError`), and on a first connect that fails. The stream is read on the
+client's base URL (an absolute `stream_url` gives only its path), so the key never leaves
+the API host. Without a block, `stream` returns an Enumerator.
 
 ## Machine-authorized transfers
 

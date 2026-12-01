@@ -10,7 +10,7 @@ http_interactions:
       Authorization:
       - Bearer <MANZA_API_KEY>
       User-Agent:
-      - manza-ruby/1.3.0
+      - manza-ruby/2.0.0
       Accept:
       - application/json
       Accept-Encoding:
@@ -39,12 +39,11 @@ http_interactions:
         https://js.paystack.co https://*.basistheory.com https://pay.google.com/gp/p/js/pay.js
         https://applepay.cdn-apple.com https://js.stripe.com https://www.google-analytics.com
         https://www.googletagmanager.com https://assets.calendly.com https://app.cal.com
-        https://challenges.cloudflare.com https://assets.ma.manza.dev ''strict-dynamic''
-        ''nonce-72tsDxffbeJHENQLw+kCWQ==''; style-src ''self'' ''unsafe-inline'' https://fonts.googleapis.com
-        https://assets.ma.manza.dev https://*.peachpayments.com https://oppwa.com
-        https://*.oppwa.com; font-src ''self'' https://fonts.gstatic.com data: https://*.peachpayments.com
-        https://oppwa.com https://*.oppwa.com https://fonts.gstatic.com https://js.intercomcdn.com
-        https://js.intercomdcn.eu https://fonts.intercomcdn.com https://assets.ma.manza.dev;
+        https://challenges.cloudflare.com ''strict-dynamic'' ''nonce-WqxKSJLnia94hxBdHtYVdg=='';
+        style-src ''self'' ''unsafe-inline'' https://fonts.googleapis.com https://*.peachpayments.com
+        https://oppwa.com https://*.oppwa.com; font-src ''self'' https://fonts.gstatic.com
+        data: https://*.peachpayments.com https://oppwa.com https://*.oppwa.com https://fonts.gstatic.com
+        https://js.intercomcdn.com https://js.intercomdcn.eu https://fonts.intercomcdn.com;
         img-src ''self'' data: blob: https://staging.zazu.ma https://ma.manza.dev
         https://pay.ma.manza.dev https://fsn1.your-objectstorage.com https://js.intercomcdn.com
         https://js.intercomdcn.eu https://static.intercomassets.com https://static.intercomassets.eu
@@ -52,37 +51,36 @@ http_interactions:
         https://uploads.intercomusercontent.com https://gifs.intercomcdn.com https://gifs.intercomdcn.eu
         https://*.intercom-attachments.eu https://*.sumsub.com https://www.google.com
         https://*.gstatic.com https://www.google-analytics.com https://app.cal.com
-        https://cal.com https://assets.ma.manza.dev https://assets.ma.manza.dev https://*.peachpayments.com
+        https://cal.com https://www.fatourati.ma https://assets.ma.manza.dev https://*.peachpayments.com
         https://oppwa.com https://*.oppwa.com https://pay.google.com; media-src ''self''
         blob: https://*.sumsub.com https://*.stripe.com https://js.intercomcdn.com
         https://js.intercomdcn.eu; connect-src ''self'' wss://staging.zazu.ma https://pay.ma.manza.dev
         https://ma.manza.dev https://pay.ma.manza.dev https://pay.staging.zazu.ma
-        https://assets.ma.manza.dev https://api.sumsub.com https://*.sumsub.com https://api.charimoney.com
-        https://api.eu.intercom.io https://api-iam.eu.intercom.io https://api-ping.intercom.io
-        https://nexus-europe-websocket.intercom.io wss://nexus-europe-websocket.intercom.io
-        https://*.intercom-messenger.com wss://*.intercom-messenger.com https://uploads.intercomcdn.com
-        https://uploads.intercomdcn.eu https://uploads.intercomcdn.eu https://uploads.eu.intercomcdn.com
-        https://uploads.intercomusercontent.com https://*.intercom-attachments.eu
-        https://keys.evervault.com https://*.peachpayments.com https://oppwa.com https://*.oppwa.com
-        https://pay.google.com https://*.jscrambler.com https://jscrambler.com https://www.google.com
-        https://play.google.com https://*.ingest.us.sentry.io https://api.paystack.co
-        https://api.evervault.com https://*.basistheory.com https://*.stripe.com https://www.google-analytics.com
-        https://www.googletagmanager.com https://calendly.com https://app.cal.com
-        https://cal.com; frame-src ''self'' https://staging.zazu.ma https://pay.ma.manza.dev
-        https://ma.manza.dev https://pay.ma.manza.dev https://docs.google.com https://*.sumsub.com
-        https://intercom-sheets.com https://www.intercom-reporting.com https://www.youtube.com
-        https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com
-        https://www.tella.tv https://challenges.cloudflare.com https://ui-components.evervault.com
-        https://*.evervault.com https://*.peachpayments.com https://oppwa.com https://*.oppwa.com
-        https://pay.google.com https://*.myeft.co.za https://myeft.co.za https://*.payflex.co.za
-        https://payflex.co.za https://*.ftapp.co.za https://ftapp.co.za https://happypay.co.za
-        https://*.happypay.co.za https://cryptogr.net https://*.cryptogr.net https://*.float.co.za
-        https://float.co.za https://acs-challenge.apata.io https://eu-prod.ppipe.net
-        https://*.bankserv.co.za https://*.arcot.com https://*.wlp-acs.com https://checkout.paystack.com
-        https://standard.paystack.co https://*.basistheory.com https://js.stripe.com
-        https://hooks.stripe.com https://calendly.com https://app.cal.com https://cal.com
-        https://pay.chari.com; frame-ancestors ''self'' https://staging.zazu.ma https://pay.ma.manza.dev
-        https://ma.manza.dev https://pay.ma.manza.dev https://pay.staging.zazu.ma;
+        https://api.sumsub.com https://*.sumsub.com https://api.charimoney.com https://api.eu.intercom.io
+        https://api-iam.eu.intercom.io https://api-ping.intercom.io https://nexus-europe-websocket.intercom.io
+        wss://nexus-europe-websocket.intercom.io https://*.intercom-messenger.com
+        wss://*.intercom-messenger.com https://uploads.intercomcdn.com https://uploads.intercomdcn.eu
+        https://uploads.intercomcdn.eu https://uploads.eu.intercomcdn.com https://uploads.intercomusercontent.com
+        https://*.intercom-attachments.eu https://keys.evervault.com https://*.peachpayments.com
+        https://oppwa.com https://*.oppwa.com https://pay.google.com https://*.jscrambler.com
+        https://jscrambler.com https://www.google.com https://play.google.com https://*.ingest.us.sentry.io
+        https://api.paystack.co https://api.evervault.com https://*.basistheory.com
+        https://*.stripe.com https://www.google-analytics.com https://www.googletagmanager.com
+        https://calendly.com https://app.cal.com https://cal.com; frame-src ''self''
+        https://staging.zazu.ma https://pay.ma.manza.dev https://ma.manza.dev https://pay.ma.manza.dev
+        https://docs.google.com https://*.sumsub.com https://intercom-sheets.com https://www.intercom-reporting.com
+        https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com
+        https://www.loom.com https://www.tella.tv https://challenges.cloudflare.com
+        https://ui-components.evervault.com https://*.evervault.com https://*.peachpayments.com
+        https://oppwa.com https://*.oppwa.com https://pay.google.com https://*.myeft.co.za
+        https://myeft.co.za https://*.payflex.co.za https://payflex.co.za https://*.ftapp.co.za
+        https://ftapp.co.za https://happypay.co.za https://*.happypay.co.za https://cryptogr.net
+        https://*.cryptogr.net https://*.float.co.za https://float.co.za https://acs-challenge.apata.io
+        https://eu-prod.ppipe.net https://*.bankserv.co.za https://*.arcot.com https://*.wlp-acs.com
+        https://checkout.paystack.com https://standard.paystack.co https://*.basistheory.com
+        https://js.stripe.com https://hooks.stripe.com https://calendly.com https://app.cal.com
+        https://cal.com https://pay.chari.com; frame-ancestors ''self'' https://staging.zazu.ma
+        https://pay.ma.manza.dev https://ma.manza.dev https://pay.ma.manza.dev https://pay.staging.zazu.ma;
         object-src ''none''; base-uri ''self''; form-action ''self'' https://pay.ma.manza.dev
         https://ma.manza.dev https://pay.ma.manza.dev https://pay.staging.zazu.ma
         https://calendly.com https://app.cal.com https://cal.com https://accounts.google.com;
@@ -99,7 +97,7 @@ http_interactions:
         https://*.oppwa.com https://ajax.googleapis.com https://checkout.paystack.com
         https://standard.paystack.co; manifest-src ''self''; report-uri /csp-violation-reports'
       Etag:
-      - W/"5966ecb547e160595381b8cdc8884ec5"
+      - W/"a32f0c78c68944d0ad41e98a453848f1"
       Manza-Version:
       - "<MANZA_VERSION>"
       Referrer-Policy:
@@ -116,14 +114,16 @@ http_interactions:
       - none
       X-Request-Id:
       - "<REQUEST_ID>"
+      X-Robots-Tag:
+      - noindex, nofollow
       X-Xss-Protection:
       - '0'
       Zazu-Version:
       - "<MANZA_VERSION>"
+      Report-To:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=yCoxNrloSeSmDpWYX8ZmVWADLCt9xIv99Et3KU%2FmjYjdahWNr9c47oA1XGL3Mmq39nvTUWTfn82KVuxaKS7pFa5a3mbtqzQ%2FSNeaKbigV0aym2ziEY5OEGBvWTkrQhA%3D"}]}'
       Nel:
       - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=3%2FOKq%2F%2F3B%2FYQyOIGlpCDAMWqm49FjxT1ztgXafJIzUhvzEa9FpDZro6GZWOhx%2Bf7BGlEiU1PIJUT%2B5LaR7RbgfHcu1LlOPvpwAVsTSk3PMkDE%2F876KTHyIqThDHrOoerQpS3LcgTJbXyJF0%3D"}]}'
       Server:
       - cloudflare
       Alt-Svc:
@@ -131,9 +131,9 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"data":[{"id":"fixture-transaction-id","account_id":"fixture-account-id","operation":"debit","currency_code":"MAD","internal_transfer":false,"other_name":"Casawave
-        SARLAU","external_id":"31182","provider_name":"chari_money","transfer_id":"01a1d981-e47b-7431-895e-bf9c03351618","card_payment_id":null,"card_topup_id":null,"posting_id":"01a1d983-63c7-7a8a-a308-52b4a07e221f","amount":"-10.0","account_balance_after":"1000.0","source_type":"transfer","source_id":"01a1d981-e47b-7431-895e-bf9c03351618","transaction_type":"External
-        Transfer","reference":"zazu-ruby-fixture-v1-authorizable","label":"Virement
-        sortant - Casawave SARLAU","posted_at":"2026-11-14T10:02:11+00:00","value_date":"2026-11-14","created_at":"2026-11-14T10:02:11+00:00","updated_at":"2026-11-14T10:03:49+00:00","account":{"id":"fixture-account-id","name":"Main
+        SARLAU","external_id":"32790","provider_name":"chari_money","transfer_id":"01a2283a-3332-7b21-a633-b123382c560a","card_payment_id":null,"card_topup_id":null,"posting_id":"01a2283b-30f3-7398-b7ca-14929506ad09","amount":"-10.0","account_balance_after":"1000.0","source_type":"transfer","source_id":"01a2283a-3332-7b21-a633-b123382c560a","transaction_type":"External
+        Transfer","reference":"zazu-ruby-fixture-v1-bad-signature","label":"Virement
+        sortant - Casawave SARLAU","posted_at":"2026-11-29T16:53:53+00:00","value_date":"2026-11-29","created_at":"2026-11-29T16:53:52+00:00","updated_at":"2026-11-29T16:54:58+00:00","account":{"id":"fixture-account-id","name":"Main
         Account","currency_code":"MAD","rib":"<RIB>"}}],"has_more":false,"next_cursor":null}'
-  recorded_at: Sat, 14 Nov 2026 10:16:45 GMT
+  recorded_at: Tue, 01 Dec 2026 12:39:33 GMT
 recorded_with: VCR 6.4.1

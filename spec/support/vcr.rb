@@ -34,12 +34,6 @@
 
 require "json"
 
-# Metadata for an example whose cassette the next `rake fixtures:record`
-# writes. Pending in replay until then, so the suite stays green without
-# the cassette; run for real while recording. Once the cassette exists the
-# example passes and RSpec fails it as fixed: delete the metadata then.
-AWAITING_RECORD = (ENV["VCR_RECORD"] ? {} : { pending: "cassette not recorded yet: run rake fixtures:record" }).freeze
-
 # Real fixture IDs from the developer's .env, used to identify which
 # entries in a list-endpoint response are ours (i.e. seeded by
 # `rake fixtures:seed`) vs anything else on the staging entity.

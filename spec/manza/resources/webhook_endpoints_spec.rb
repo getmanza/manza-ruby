@@ -70,7 +70,7 @@ RSpec.describe Manza::Resources::WebhookEndpoints do
     end
   end
 
-  describe "#retry_failed", **AWAITING_RECORD, vcr: { cassette_name: "webhook_endpoints/retry_failed" } do
+  describe "#retry_failed", vcr: { cassette_name: "webhook_endpoints/retry_failed" } do
     it "queues the endpoint's failed deliveries" do
       response = client.webhook_endpoints.retry_failed(fixture_id("MANZA_FIXTURE_WEBHOOK_ID"))
 
@@ -80,8 +80,7 @@ RSpec.describe Manza::Resources::WebhookEndpoints do
   end
 
   # Before #enable turns it back on.
-  describe "#retry_failed on a disabled endpoint", **AWAITING_RECORD,
-           vcr: { cassette_name: "webhook_endpoints/retry_failed_disabled" } do
+  describe "#retry_failed on a disabled endpoint", vcr: { cassette_name: "webhook_endpoints/retry_failed_disabled" } do
     it "raises ValidationError with type state_error" do
       expect { client.webhook_endpoints.retry_failed(fixture_id("MANZA_FIXTURE_DISABLED_WEBHOOK_ID")) }
         .to raise_error(Manza::ValidationError) { |e|

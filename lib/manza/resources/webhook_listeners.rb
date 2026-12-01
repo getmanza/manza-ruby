@@ -69,8 +69,10 @@ module Manza
       # - {Manza::ConnectionError} when the first connect fails;
       # - {Manza::Error} for a 2xx that is not `text/event-stream`, or a
       #   webhook frame without `id`, `event_type`, `event_id` and `body`;
-      # - {Manza::ArgumentError} when `stream_url` is not on the client's
-      #   base URL (the API key is never sent elsewhere).
+      # - {Manza::ArgumentError} when `stream_url` is blank or has no path.
+      # The stream is always read on the client's base URL: an absolute
+      # `stream_url` gives only its path and query, so the API key never
+      # leaves the API host (staging answers with a legacy host).
       # A 429, a 5xx or a transport error after the stream first opened is
       # retried. An exception from the block propagates as it is.
       def stream(listener, last_event_id: nil, &)

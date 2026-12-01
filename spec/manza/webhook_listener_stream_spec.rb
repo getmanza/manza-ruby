@@ -200,15 +200,18 @@ RSpec.describe Manza::WebhookListenerStream do
     expect(server.requests.first[:path]).to eq(token_path)
   end
 
-  it "refuses a stream_url on another host without sending the key, and keeps the token out of the message" do
+  it "reads an absolute stream_url's path on the API host, never sending the key to its host" do
+    server = serve(SseStubServer.stream(closed_frame))
+
+    stream_for(server, url: "https://elsewhere.example#{token_path}?resume=1").each { nil }
+
+    expect(server.requests.first).to include(path: "#{token_path}?resume=1", "authorization" => "Bearer sk_test_stream")
+  end
+
+  it "refuses a stream_url without a path" do
     server = serve
 
-    stream = stream_for(server, url: "https://elsewhere.example#{token_path}")
-
-    expect { stream.each { nil } }.to raise_error(Manza::ArgumentError) { |e|
-      expect(e.message).to include("elsewhere.example")
-      expect(e.message).not_to include("signed-token")
-    }
+    expect { stream_for(server, url: "https://elsewhere.example").each { nil } }.to raise_error(Manza::ArgumentError)
     expect(server.requests).to be_empty
   end
 

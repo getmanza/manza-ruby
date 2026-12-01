@@ -9,7 +9,7 @@ require "spec_helper"
 RSpec.describe Manza::Resources::WebhookListeners do
   let(:client) { manza_client }
 
-  describe "#create", **AWAITING_RECORD, vcr: { cassette_name: "webhook_listeners/create" } do
+  describe "#create", vcr: { cassette_name: "webhook_listeners/create" } do
     it "opens a listen session with a stream URL and the key's listen secret" do
       response = client.webhook_listeners.create(events: ["payment_link.paid"], authorizer: false)
 
@@ -23,7 +23,7 @@ RSpec.describe Manza::Resources::WebhookListeners do
     end
   end
 
-  describe "#close", **AWAITING_RECORD, vcr: { cassette_name: "webhook_listeners/close" } do
+  describe "#close", vcr: { cassette_name: "webhook_listeners/close" } do
     it "closes the session" do
       id = client.webhook_listeners.create.body["id"]
 

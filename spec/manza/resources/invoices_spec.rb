@@ -21,7 +21,7 @@ RSpec.describe Manza::Resources::Invoices do
 
   # Fixed dates keep the recorded body stable. The API refuses an issue
   # date in a month before the entity's newest invoice number (the fixture
-  # entity has one in November 2026) or more than a month ahead, so a
+  # entity has one in November 2026, maybe December by now) or more than a month ahead, so a
   # re-record in a later month may need these moved forward.
   describe "#create", vcr: { cassette_name: "invoices/create" } do
     it "creates an invoice paid into the account, asking for a payment link" do
@@ -29,8 +29,8 @@ RSpec.describe Manza::Resources::Invoices do
         customer_id: fixture_id("MANZA_FIXTURE_CUSTOMER_ID"),
         account_id: fixture_id("MANZA_FIXTURE_ACCOUNT_ID"),
         currency_code: "MAD",
-        issue_date: "2026-11-14",
-        due_date: "2026-12-14",
+        issue_date: "2026-12-01",
+        due_date: "2026-12-31",
         generate_payment_link: true,
         items: [
           { description: "SDK fixture line", quantity: 1, unit_price: "100.00" }
@@ -94,8 +94,7 @@ RSpec.describe Manza::Resources::Invoices do
 
   # A reference holds at most 64 characters; a longer one is refused and
   # nothing is created.
-  describe "#create with a reference over 64 characters", **AWAITING_RECORD,
-           vcr: { cassette_name: "invoices/create_long_reference" } do
+  describe "#create with a reference over 64 characters", vcr: { cassette_name: "invoices/create_long_reference" } do
     it "raises ValidationError with param reference" do
       expect do
         client.invoices.create(
