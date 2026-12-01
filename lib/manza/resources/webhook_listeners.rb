@@ -63,9 +63,9 @@ module Manza
       # from 0.5s to 10s (at least a 429's `Retry-After`), so no frame the
       # server still keeps is lost or repeated. Raises, ending the stream:
       # - the {Manza::Error} subclass for the status of a refused connect:
-      #   {Manza::ForbiddenError} for a 403 (the API refuses a connect with
-      #   403), {Manza::NotFoundError} for the 404 an expired session answers
-      #   a reconnect with (create a new one), {Manza::AuthenticationError}
+      #   {Manza::ForbiddenError} for a 403 (how the API refuses a connect,
+      #   a reconnect to an expired or closed session included: create a new
+      #   one), {Manza::NotFoundError} for a 404, {Manza::AuthenticationError}
       #   for a 401, and on the first connect also {Manza::RateLimitError}
       #   (429) or {Manza::ServerError} (5xx); a 3xx (never followed) raises
       #   a plain {Manza::Error};

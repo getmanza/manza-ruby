@@ -219,6 +219,9 @@ module Manza
         http.use_ssl = uri.scheme == "https"
         http.open_timeout = [client.timeout, 10].min
         http.read_timeout = READ_TIMEOUT
+        # Never a silent re-send: it would drop Last-Event-ID and the backoff,
+        # and repeat frames. Reconnects are this class's job.
+        http.max_retries = 0
       end
     end
 

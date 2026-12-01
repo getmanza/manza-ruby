@@ -39,11 +39,13 @@ Synced to the Manza API at getmanza/app `f9c74dc9df` (API version still
   gives only its path and query, so the API key never leaves the API host.
   Needs the new API key scope `webhook_listeners:write`
   (`Manza::Resources::WebhookListeners::SCOPE`). Mirrors manza-go 2.0.1's
-  `WebhookListeners`, with two differences: Go ends silently on
-  `listener_closed` where Ruby yields and returns it, and Go refuses a
+  `WebhookListeners`, with these differences: Go ends silently on
+  `listener_closed` where Ruby yields and returns it; Go refuses a
   `stream_url` whose host differs from the base URL's, where Ruby keeps the
-  base host. Staging answers `stream_url` on `staging.zazu.ma` to a client on
-  `ma.manza.dev`, which Go's rule refuses.
+  base host (staging answers `stream_url` on `staging.zazu.ma` to a client on
+  `ma.manza.dev`, which Go's rule refuses); Ruby also rejects a webhook frame
+  with an empty `body` and a `listener_closed` frame whose data is not JSON,
+  which Go accepts.
 - `Manza::EntityRestrictedError`, a `Manza::ForbiddenError` raised for a 403
   whose `type` is `entity_restricted`: staff keep the entity read-only and
   every endpoint refuses until they lift it.

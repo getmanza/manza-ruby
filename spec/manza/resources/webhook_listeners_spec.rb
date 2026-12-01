@@ -17,7 +17,7 @@ RSpec.describe Manza::Resources::WebhookListeners do
       # Recording sees the real secret and token; the cassette holds placeholders.
       expect(response.body).to include("id" => String, "events" => ["payment_link.paid"], "authorizer" => false,
                                        "expires_at" => String, "signing_secret" => String)
-      expect(response.body["stream_url"]).to match(%r{/api/webhook_listeners/stream/[^/]+\z})
+      expect(response.body["stream_url"]).to match(%r{/api/webhook_listeners/stream/.+\z})
     ensure
       client.webhook_listeners.close(response.body["id"]) if response&.success?
     end

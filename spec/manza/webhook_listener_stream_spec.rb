@@ -152,7 +152,7 @@ RSpec.describe Manza::WebhookListenerStream do
     expect(server.requests.size).to eq(1)
   end
 
-  it "raises NotFoundError when an expired session answers the reconnect with 404" do
+  it "raises the mapped error when a reconnect is refused" do
     server = serve(
       SseStubServer.stream(webhook_frame(stream_id: "1")),
       SseStubServer.status(404, body: { error: { type: "not_found_error", message: "Not found" } })
@@ -168,6 +168,17 @@ RSpec.describe Manza::WebhookListenerStream do
     client = Manza::Client.new(api_key: "sk_test_stream", base_url: "http://127.0.0.1:#{port}")
 
     expect { described_class.new(client, token_path).each { nil } }.to raise_error(Manza::ConnectionError)
+  end
+
+  # Net::HTTP retries an idempotent request once by itself; the stream must
+  # not, or a drop mid-body re-sends the GET without Last-Event-ID and
+  # repeats frames (net-http below 0.5 retries there too).
+  it "never lets Net::HTTP re-send the request on its own" do
+    hang_up = ->(_socket) {}
+    server = serve(hang_up, hang_up)
+
+    expect { stream_for(server).each { nil } }.to raise_error(Manza::ConnectionError)
+    expect(server.requests.size).to eq(1)
   end
 
   it "refuses a 2xx that is not an event stream, without retrying" do

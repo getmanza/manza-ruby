@@ -14,6 +14,14 @@ RSpec.describe SENSITIVE_FIELD_PLACEHOLDERS do
                        "signing_secret" => "<WEBHOOK_SIGNING_SECRET>")
   end
 
+  it "replaces a stream URL off the listen mount whole" do
+    body = { "stream_url" => "https://ma.manza.dev/streams/eyJfcmFp--a1b2c3" }
+
+    scrub_sensitive_fields!(body)
+
+    expect(body).to eq("stream_url" => "<STREAM_URL>")
+  end
+
   it "reports no change for an already scrubbed stream URL" do
     body = { "stream_url" => "https://ma.manza.dev/api/webhook_listeners/stream/<STREAM_TOKEN>" }
 
